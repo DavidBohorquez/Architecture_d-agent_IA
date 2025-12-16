@@ -2,42 +2,44 @@
 
 ## 📋 Table des matières
 
-1. [Questions d'architecture](#questions-darchitecture)
-2. [Problématique d'apprentissage](#problématique-dapprentissage)
-3. [Intégration avec l'algorithme génétique](#intégration-avec-lalgorithme-génétique)
+1. [Questions d'architecture](#1-questions-darchitecture)
+2. [Problématique d'apprentissage](#2-problématique-dapprentissage)
+3. [Intégration avec l'algorithme génétique](#3-intégration-avec-lalgorithme-génétique)
 4. [Résumé](#résumé)
 
 ---
 
-## 🏗️ Questions d'architecture
+## 1. Questions d'architecture
 
-### 1. Choix de l'architecture
+### 1.1 Choix de l'architecture
 
 #### Question : Parmi les architectures suivantes, laquelle choisiriez-vous et pourquoi ?
 
 **Réponse : Agent basé sur l'utilité**
 
-#### Justification du choix
+#### 1.1.1 Justification du choix
 
-##### ✅ Agent basé sur l'utilité
-- **Pourquoi cette architecture est la meilleure** :
-  1. **Gestion des compromis** : Permet de quantifier et comparer différents objectifs (sécurité, rapidité, consommation) via une fonction d'utilité
-  2. **Flexibilité** : Les poids de la fonction d'utilité peuvent être ajustés selon les préférences
-  3. **Décision optimale** : Choisit toujours l'action maximisant l'utilité dans l'état actuel
-  4. **Simplicité** : Plus simple qu'un agent apprenant pour un environnement déterministe où les règles sont connues
-  5. **Interprétabilité** : Les décisions sont explicables via la fonction d'utilité
+**✅ Agent basé sur l'utilité - Pourquoi cette architecture est la meilleure :**
 
-#### Décrivez les composants de votre architecture choisie
+1. **Gestion des compromis** : Permet de quantifier et comparer différents objectifs (sécurité, rapidité, consommation) via une fonction d'utilité
+2. **Flexibilité** : Les poids de la fonction d'utilité peuvent être ajustés selon les préférences
+3. **Décision optimale** : Choisit toujours l'action maximisant l'utilité dans l'état actuel
+4. **Simplicité** : Plus simple qu'un agent apprenant pour un environnement déterministe où les règles sont connues
+5. **Interprétabilité** : Les décisions sont explicables via la fonction d'utilité
 
-L'agent basé sur l'utilité se compose de 5 composants principaux :
+### 1.2 Décrivez les composants de votre architecture choisie
 
-##### 1. **Modèle d'environnement** (`environment.py`)
+L'agent basé sur l'utilité se compose de **5 composants principaux** :
+
+#### 1.2.1 Modèle d'environnement (`environment.py`)
+
 - **Rôle** : Représente l'état du monde (conditions de route, trafic, distance restante, vitesse actuelle, temps écoulé)
 - **Composants** :
   - `EtatEnvironnement` : Structure de données représentant l'état actuel
   - `Environnement` : Classe gérant la simulation de l'environnement et les effets des actions
 
-##### 2. **Fonction d'utilité** (`agent.py` - `FonctionUtilite`)
+#### 1.2.2 Fonction d'utilité (`agent.py` - `FonctionUtilite`)
+
 - **Rôle** : Calcule l'utilité d'une action dans un état donné
 - **Formule** : **U = α·sécurité + β·rapidité - γ·consommation**
   - α = poids sécurité (défaut: 0.5)
@@ -49,26 +51,29 @@ L'agent basé sur l'utilité se compose de 5 composants principaux :
   - `_calculer_rapidite()` : Score de rapidité (0-1) selon vitesse
   - `_calculer_consommation()` : Score de consommation (0-1) selon vitesse et conditions
 
-##### 3. **Mécanisme de décision** (`agent.py` - `AgentBaseUtilite.choisir_action()`)
+#### 1.2.3 Mécanisme de décision (`agent.py` - `AgentBaseUtilite.choisir_action()`)
+
 - **Rôle** : Choisit l'action optimale
 - **Processus** :
   1. Évalue toutes les actions possibles (Lent, Normal, Rapide)
   2. Calcule l'utilité de chaque action via la fonction d'utilité
   3. Sélectionne l'action avec l'utilité maximale
 
-##### 4. **Composant de perception** (`agent.py` - `AgentBaseUtilite.percevoir()`)
+#### 1.2.4 Composant de perception (`agent.py` - `AgentBaseUtilite.percevoir()`)
+
 - **Rôle** : Lit l'état actuel de l'environnement
 - **Simule** : Les capteurs de la voiture (vitesse actuelle, conditions de route, niveau de trafic)
 - **Retourne** : Un objet `EtatEnvironnement`
 
-##### 5. **Composant d'action** (`agent.py` - `AgentBaseUtilite.agir()`)
+#### 1.2.5 Composant d'action (`agent.py` - `AgentBaseUtilite.agir()`)
+
 - **Rôle** : Exécute l'action choisie
 - **Processus** :
   1. Applique la vitesse choisie à l'environnement
   2. Met à jour l'état de l'environnement (distance restante, temps écoulé, etc.)
   3. Retourne les résultats de l'action
 
-#### Cycle de vie de l'agent
+#### 1.2.6 Cycle de vie de l'agent
 
 ```
 Perception → Décision → Action → [Répéter]
@@ -79,15 +84,15 @@ Perception → Décision → Action → [Répéter]
 
 ---
 
-## 🎓 Problématique d'apprentissage
+## 2. Problématique d'apprentissage
 
-### Formulation de la problématique
+### 2.1 Formulation de la problématique
 
 **Problématique principale :**
 
 > **Comment optimiser les paramètres de la fonction d'utilité (poids α, β, γ) pour maximiser la performance globale de l'agent dans différentes conditions de route et de trafic, tout en respectant un compromis acceptable entre sécurité, rapidité et consommation ?**
 
-### Cas d'usage : Voiture intelligente (choix de vitesse)
+### 2.2 Cas d'usage : Voiture intelligente (choix de vitesse)
 
 **Contexte** : La voiture doit choisir sa vitesse selon trois critères :
 - **Sécurité** : Minimiser les risques d'accident
@@ -103,36 +108,40 @@ Perception → Décision → Action → [Répéter]
 - Conditions de route : sèche, mouillée, glacée, neige
 - Niveau de trafic : faible, moyen, élevé
 
-### En quoi cette problématique est intéressante/challengante ?
+### 2.3 En quoi cette problématique est intéressante/challengante ?
 
-#### 1. **Compromis multi-objectifs**
+#### 2.3.1 Compromis multi-objectifs
+
 - Les objectifs sont **contradictoires** : plus rapide = moins sûr et plus consommateur
 - Il n'existe pas de solution "parfaite", seulement des compromis
 - Les poids optimaux dépendent des préférences de l'utilisateur
 
-#### 2. **Adaptation contextuelle**
+#### 2.3.2 Adaptation contextuelle
+
 - Un même ensemble de poids peut ne pas être optimal dans toutes les situations
 - Route glacée : privilégier sécurité
 - Route sèche avec trafic faible : privilégier rapidité
 - Trafic élevé : privilégier consommation (éviter arrêts/démarrages)
 
-#### 3. **Optimisation complexe**
+#### 2.3.3 Optimisation complexe
+
 - Espace de recherche à 3 dimensions (α, β, γ)
 - Les poids doivent être cohérents (ex: α + β + γ ≈ 1)
 - Évaluation coûteuse : nécessite de simuler plusieurs cycles pour chaque configuration
 
-#### 4. **Généralisation**
+#### 2.3.4 Généralisation
+
 - Trouver des poids qui fonctionnent bien dans une variété de scénarios
 - Éviter le surapprentissage sur des conditions spécifiques
 - Équilibrer performance moyenne et robustesse
 
 ---
 
-## 🧬 Intégration avec l'algorithme génétique
+## 3. Intégration avec l'algorithme génétique
 
-### Comment combineriez-vous l'agent IA avec l'algorithme génétique ?
+### 3.1 Comment combineriez-vous l'agent IA avec l'algorithme génétique ?
 
-#### Approche hybride
+#### 3.1.1 Approche hybride
 
 L'algorithme génétique **optimise les paramètres** de la fonction d'utilité (poids α, β, γ), tandis que l'agent **utilise ces paramètres** pour prendre des décisions optimales.
 
@@ -141,15 +150,15 @@ L'algorithme génétique **optimise les paramètres** de la fonction d'utilité 
 Algorithme génétique → Paramètres optimaux (α, β, γ) → Agent → Performance → Retour à l'algorithme
 ```
 
-### Quels aspects de l'agent seraient optimisés génétiquement ?
+### 3.2 Quels aspects de l'agent seraient optimisés génétiquement ?
 
-#### Paramètres optimisés
+#### 3.2.1 Paramètres optimisés
 
 1. **Poids de sécurité (α)** : Influence de la sécurité dans la décision
 2. **Poids de rapidité (β)** : Influence de la rapidité dans la décision
 3. **Poids de consommation (γ)** : Influence de la consommation dans la décision
 
-#### Représentation génétique
+#### 3.2.2 Représentation génétique
 
 Chaque individu (chromosome) est représenté par un vecteur de 3 valeurs :
 ```python
@@ -157,7 +166,7 @@ Chromosome = [α, β, γ]
 Exemple: [0.5, 0.3, 0.2]
 ```
 
-#### Fonction de fitness
+#### 3.2.3 Fonction de fitness
 
 La fonction `evaluer_parametres()` dans `genetic_integration.py` :
 
@@ -170,31 +179,32 @@ La fonction `evaluer_parametres()` dans `genetic_integration.py` :
 
 **Formule** : `Score = moyenne(utilités) + bonus_temps`
 
-### Schéma d'interaction entre les deux approches
+### 3.3 Schéma d'interaction entre les deux approches
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│              ALGORITHME GÉNÉTIQUE                           │
-│                                                             │
-│  1. Initialisation                                          │
-│     └─> Population de N individus (poids aléatoires)        │
-│                                                             │
-│  2. Évaluation (pour chaque individu)                       │ 
-│     ├─> Créer agent avec paramètres [α, β, γ]               │
-│     ├─> Simuler trajet (plusieurs cycles)                   │
-│     └─> Calculer score de fitness                           │
-│                                                             │
-│  3. Sélection                                               │
-│     └─> Garder les meilleurs individus                      │
-│                                                             │
-│  4. Croisement (Crossover)                                  │
-│     └─> Créer nouveaux individus à partir des parents       │
-│                                                             │
-│  5. Mutation                                                │
-│     └─> Modifier légèrement certains paramètres             │
-│                                                             │
-│  6. Répéter jusqu'à convergence                             │
-└─────────────────────────┬───────────────────────────────── ─┘
+┌────────────────────────────────────────────────────────────┐
+│              ALGORITHME GÉNÉTIQUE                          │
+│                                                            │
+│  1. Initialisation                                         │
+│     └─> Population de N individus (poids aléatoires)       │
+│                                                            │
+│  2. Évaluation (pour chaque individu)                      │ 
+│     ├─> Créer agent avec paramètres [α, β, γ]              │
+│     ├─> Simuler trajet (plusieurs cycles)                  │
+│     └─> Calculer score de fitness                          │
+│                                                            │
+│  3. Sélection                                              │
+│     └─> Garder les meilleurs individus                     │
+│                                                            │
+│  4. Croisement (Crossover)                                 │
+│     └─> Créer nouveaux individus à partir des parents        │
+│                                                            │
+│  5. Mutation                                               │
+│     └─> Modifier légèrement certains paramètres            │
+│                                                            │
+│  6. Répéter jusqu'à convergence                            │
+│                                                            │
+└─────────────────────────┬──────────────────────────────────┘
                           │
                           │ Paramètres optimaux [α, β, γ]
                           ▼
@@ -208,7 +218,7 @@ La fonction `evaluer_parametres()` dans `genetic_integration.py` :
 │                                                             │
 │  2. Décision                                                │
 │     ├─> Calculer utilité pour chaque action (Lent/Normal/   │
-│     │   Rapide) avec U = α·sécurité + β·rapidité - γ·       │ 
+│     │   Rapide) avec U = α·sécurité + β·rapidité - γ·      │ 
 │     │   consommation                                        │
 │     └─> Choisir action maximisant l'utilité                 │
 │                                                             │
@@ -220,35 +230,35 @@ La fonction `evaluer_parametres()` dans `genetic_integration.py` :
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Comment géreriez-vous le compromis temps d'apprentissage/performance ?
+### 3.4 Comment géreriez-vous le compromis temps d'apprentissage/performance ?
 
-#### Stratégies proposées
+#### 3.4.1 Stratégies proposées
 
-##### 1. **Réduction du nombre de cycles d'évaluation**
+**1. Réduction du nombre de cycles d'évaluation**
 - Utiliser un nombre réduit de cycles (10-20) pour une évaluation rapide
 - Augmenter le nombre de cycles uniquement pour les meilleurs individus
 - Évaluation progressive : 5 cycles → 10 pour les meilleurs → 20 pour le top 10%
 
-##### 2. **Parallélisation**
+**2. Parallélisation**
 - Évaluer plusieurs individus en parallèle
 - Utiliser le multiprocessing Python pour distribuer les évaluations
 
-##### 3. **Échantillonnage intelligent**
+**3. Échantillonnage intelligent**
 - Ne pas tester toutes les combinaisons de conditions
 - Utiliser un échantillon représentatif (ex: 3 conditions × 3 trafics = 9 scénarios)
 
-##### 4. **Arrêt anticipé (Early stopping)**
+**4. Arrêt anticipé (Early stopping)**
 - Arrêter l'évaluation si le score est clairement mauvais
 - Arrêter l'algorithme si convergence atteinte (pas d'amélioration depuis X générations)
 
-##### 5. **Cache des évaluations**
+**5. Cache des évaluations**
 - Mémoriser les scores déjà calculés pour éviter de réévaluer les mêmes paramètres
 
-##### 6. **Réduction de la population**
+**6. Réduction de la population**
 - Commencer avec une petite population (20-30 individus)
 - Augmenter progressivement si nécessaire
 
-#### Compromis recommandé
+#### 3.4.2 Compromis recommandé
 
 | Aspect | Configuration rapide | Configuration optimale |
 |--------|---------------------|------------------------|
