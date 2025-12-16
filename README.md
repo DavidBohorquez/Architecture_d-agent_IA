@@ -39,18 +39,6 @@ L'agent prend en compte les conditions de route (sèche, mouillée, glacée, nei
 
 #### Justification détaillée
 
-##### ❌ Agent réactif simple
-**Pourquoi ne pas choisir cette architecture ?**
-- Un agent réactif simple répond uniquement aux stimuli immédiats sans considérer les conséquences à long terme
-- Il ne peut pas faire de compromis entre plusieurs objectifs (sécurité vs rapidité)
-- Trop limité pour notre cas d'usage qui nécessite une évaluation multi-critères
-
-##### ❌ Agent à buts
-**Pourquoi ne pas choisir cette architecture ?**
-- Un agent à buts fonctionne de manière binaire : le but est atteint ou non
-- Il ne permet pas de quantifier les compromis entre objectifs
-- Dans notre cas, nous avons besoin de nuancer les décisions (ex: un peu moins de sécurité pour gagner du temps)
-
 ##### ✅ Agent basé sur l'utilité
 **Pourquoi cette architecture est la meilleure ?**
 
@@ -59,13 +47,6 @@ L'agent prend en compte les conditions de route (sèche, mouillée, glacée, nei
 3. **Décision optimale** : Choisit toujours l'action maximisant l'utilité dans l'état actuel
 4. **Simplicité** : Plus simple qu'un agent apprenant pour un environnement déterministe
 5. **Interprétabilité** : Les décisions sont explicables via la fonction d'utilité
-
-##### ❌ Agent apprenant (Q-learning, DQN, etc.)
-**Pourquoi ne pas choisir cette architecture ?**
-- Nécessite un temps d'apprentissage important avec de nombreuses interactions
-- Complexité accrue pour un problème relativement simple
-- Notre environnement est déterministe et les règles sont connues
-- Un agent basé sur l'utilité est plus adapté quand les critères d'évaluation sont bien définis
 
 #### Composants de l'architecture choisie
 
@@ -240,24 +221,24 @@ Score = moyenne(utilités) + bonus_temps
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                    ALGORITHME GÉNÉTIQUE                         │
-│                                                                  │
+│                                                                 │
 │  1. Initialisation                                              │
 │     └─> Population de N individus (poids aléatoires)            │
-│                                                                  │
+│                                                                 │
 │  2. Évaluation (pour chaque individu)                           │
-│     ├─> Créer agent avec paramètres                            │
+│     ├─> Créer agent avec paramètres                             │
 │     ├─> Simuler trajet                                          │
 │     └─> Calculer score de fitness                               │
-│                                                                  │
+│                                                                 │
 │  3. Sélection                                                   │
 │     └─> Garder les meilleurs individus                          │
-│                                                                  │
-│  4. Croisement (Crossover)                                       │
+│                                                                 │
+│  4. Croisement (Crossover)                                      │
 │     └─> Créer nouveaux individus à partir des parents           │
-│                                                                  │
+│                                                                 │
 │  5. Mutation                                                    │
 │     └─> Modifier légèrement certains paramètres                 │
-│                                                                  │
+│                                                                 │
 │  6. Répéter jusqu'à convergence                                 │
 └─────────────────────────────────────────────────────────────────┘
                             │
@@ -265,19 +246,19 @@ Score = moyenne(utilités) + bonus_temps
                             ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                    AGENT BASÉ SUR L'UTILITÉ                     │
-│                                                                  │
-│  Pour chaque cycle :                                             │
-│                                                                  │
+│                                                                 │
+│  Pour chaque cycle :                                            │
+│                                                                 │
 │  1. Perception                                                  │
 │     └─> Lire état environnement                                 │
-│                                                                  │
+│                                                                 │
 │  2. Décision                                                    │
-│     ├─> Calculer utilité pour chaque action                      │
+│     ├─> Calculer utilité pour chaque action                     │
 │     └─> Choisir action maximisant l'utilité                     │
-│                                                                  │
+│                                                                 │
 │  3. Action                                                      │
 │     └─> Appliquer vitesse choisie                               │
-│                                                                  │
+│                                                                 │
 │  4. Retour feedback                                             │
 │     └─> Utilité obtenue → Score de fitness                      │
 └─────────────────────────────────────────────────────────────────┘
@@ -406,72 +387,6 @@ Démonstration complète avec :
 ### Prérequis
 
 - Python 3.7 ou supérieur
-- Aucune dépendance externe (bibliothèque standard uniquement)
-
-### Installation
-
-```bash
-# Cloner ou télécharger le projet
-cd Architecture_d-agent_IA
-```
-
-### Utilisation de base
-
-```bash
-# Exécuter la démonstration
-python main.py
-```
-
-### Utilisation programmatique
-
-```python
-from enums import ConditionRoute, Trafic
-from environment import Environnement
-from agent import AgentBaseUtilite
-
-# Créer l'environnement
-env = Environnement(
-    condition_route=ConditionRoute.SECHE,
-    trafic=Trafic.MOYEN,
-    distance_totale=50.0
-)
-
-# Créer l'agent
-agent = AgentBaseUtilite()
-
-# Exécuter un cycle
-cycle = agent.cycle_agent(env)
-print(f"Action choisie: {cycle['action'].value}")
-print(f"Utilité: {cycle['utilite']}")
-```
-
-### Personnalisation des poids
-
-```python
-from agent import AgentBaseUtilite, FonctionUtilite
-
-# Créer une fonction d'utilité personnalisée
-fonction_utilite = FonctionUtilite(
-    poids_securite=0.7,    # Privilégier la sécurité
-    poids_rapidite=0.2,
-    poids_consommation=0.1
-)
-
-# Créer l'agent avec cette fonction
-agent = AgentBaseUtilite(fonction_utilite)
-```
-
-### Intégration avec algorithme génétique
-
-```python
-from genetic_integration import evaluer_parametres
-from agent import ParametresUtilite
-
-# Tester un ensemble de paramètres
-params = ParametresUtilite(0.5, 0.3, 0.2)
-score = evaluer_parametres(params, nb_cycles=10)
-print(f"Score: {score}")
-```
 
 ---
 
@@ -519,13 +434,7 @@ Utilité min : 0.320
 
 ---
 
-## 📝 Licence
-
-Ce projet est fourni à des fins éducatives.
-
----
-
 ## 👤 Auteur
 
-Projet réalisé dans le cadre du cours d'Architecture d'agent IA - Ynov M1
+Projet réalisé dans le cadre du cours Algo et DevOps pour l'IA Ynov M1
 
